@@ -35,13 +35,17 @@ import {
   removeItem,
   returnItem,
 } from "./domain/borrowRules";
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
 
 const USER_ID = "ก้อง";
 
 export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const [message, setMessage] = useState("");
+  const [open, setOpen] = useState(true);
   const availableCount = listAvailable(items).length;
+
+  useDocumentTitle(`ว่าง ${availableCount} ชิ้น`);
 
   function handleAdd(name: string): boolean {
     try {
@@ -88,7 +92,10 @@ export default function App() {
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
-      <AddForm onAdd={handleAdd} />
+      <button type="button" onClick={() => setOpen((prev) => !prev)}>
+        {open ? "ซ่อนฟอร์ม" : "เปิดฟอร์ม"}
+      </button>
+      {open && <AddForm onAdd={handleAdd} />}
       {message && <p role="alert">{message}</p>}
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {availableCount}
