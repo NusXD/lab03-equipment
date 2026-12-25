@@ -23,39 +23,73 @@
 //   3. หลังเรียนช่วง F: ย้าย useEffect จากข้อ 1 ไปไว้ที่ src/hooks/useDocumentTitle.ts
 
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
-const USER_ID = "ก้อง";
 import { useState } from "react";
 import type { Equipment } from "./types";
+import { AddForm } from "./components/AddForm";
 import { EquipmentList } from "./components/EquipmentList";
 import { loadItems, saveItems } from "./data/store";
-import { borrowItem, listAvailable, removeItem, returnItem } from "./domain/borrowRules";
+import {
+  addItem,
+  borrowItem,
+  listAvailable,
+  removeItem,
+  returnItem,
+} from "./domain/borrowRules";
 
+const USER_ID = "ก้อง";
 
 export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
+  const [message, setMessage] = useState("");
   const availableCount = listAvailable(items).length;
 
+  function handleAdd(name: string): boolean {
+    try {
+      const next = addItem(items, name);
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+      return true;
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : String(err));
+      return false;
+    }
+  }
+
   function handleBorrow(id: number) {
-    const next = borrowItem(items, id, USER_ID);
-    setItems(next);
-    saveItems(next);
+    try {
+      const next = borrowItem(items, id, USER_ID);
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : String(err));
+    }
   }
 
   function handleReturn(id: number) {
-    const next = returnItem(items, id);
-    setItems(next);
-    saveItems(next);
+    try {
+      const next = returnItem(items, id);
+      setItems(next);
+      saveItems(next);
+      setMessage("");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : String(err));
+    }
   }
 
   function handleRemove(id: number) {
     const next = removeItem(items, id);
     setItems(next);
     saveItems(next);
+    setMessage("");
   }
 
   return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+      <AddForm onAdd={handleAdd} />
+      {message && <p role="alert">{message}</p>}
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {availableCount}
       </p>
